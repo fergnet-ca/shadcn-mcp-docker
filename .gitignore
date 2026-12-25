@@ -1,0 +1,10 @@
+# Local credentials and filled-in configuration — never commit these.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa
+id_ed25519
+known_hosts
+secrets/

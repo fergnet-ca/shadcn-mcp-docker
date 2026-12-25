@@ -1,0 +1,13 @@
+# Keep credentials and local configuration out of any build context made from
+# this repository. The published images are built from the upstream source
+# tree, so this file only matters for local builds of this repo's own context.
+.git
+.github
+.env
+.env.*
+*.pem
+*.key
+id_rsa
+id_ed25519
+known_hosts
+secrets/

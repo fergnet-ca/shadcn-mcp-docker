@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '37 * * * *'
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Push built images and promote :latest; false = test build (newest release only, nothing pushed)'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -14,8 +19,8 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'fergnet-ca/shadcn-mcp-docker' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-    runs-on: [self-hosted, linux, x64]
+    if: github.repository == 'fergnet-ca/shadcn-mcp-docker' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - name: Check out build automation
@@ -25,4 +30,5 @@ jobs:
       - name: Build and publish missing stable releases
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH: ${{ github.event.inputs.publish || 'true' }}
         run: bash scripts/build-releases.sh

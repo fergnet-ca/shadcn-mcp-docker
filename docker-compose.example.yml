@@ -1,0 +1,31 @@
+# Example deployment of a published shadcn-mcp image.
+# All hosts, tokens and ports below are fictional examples — adjust to your
+# environment. Copy .env.example to .env next to this file; the filled-in copy
+# is gitignored (see .gitignore).
+#
+# The image defaults to Streamable HTTP on 0.0.0.0:7423 with an unauthenticated
+# /mcp endpoint, so publish it to loopback (or your proxy network) only.
+services:
+  shadcn-mcp:
+    image: ghcr.io/fergnet-ca/shadcn-mcp-docker:3.0.0  # pin an immutable version tag
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:7423:7423"  # reach it from your reverse proxy / MCP client only
+    environment:
+      MCP_TRANSPORT_MODE: http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "7423"
+      # Optional — raises the GitHub API rate limit from 60/hour to 5000/hour.
+      GITHUB_PERSONAL_ACCESS_TOKEN: ${GITH…KEN:-}
+      # Optional — tighten CORS instead of allowing every origin:
+      # MCP_CORS_ORIGINS: https://example.invalid
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:7423/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s

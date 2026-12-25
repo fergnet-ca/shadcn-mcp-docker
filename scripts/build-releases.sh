@@ -23,13 +23,22 @@ for line in sys.stdin:
 if not tags: raise SystemExit("No eligible stable releases")
 for v in sorted(set(tags)): print("v"+".".join(map(str,v)))')"
 mapfile -t tags <<< "$releases"
+publish="${PUBLISH:-true}"
+if [[ "$publish" != true ]]; then
+  # Test build: newest release only, forced through build+smoke, nothing pushed.
+  tags=("${tags[${#tags[@]}-1]}")
+  echo "Test build (publish=false): building ${tags[0]} only; no images will be pushed"
+fi
 printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
 unset GHCR_TOKEN
 for tag in "${tags[@]}"; do
   [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
   version="${tag#v}"
   target="$image:$version"
-  if docker manifest inspect "$target" >/dev/null 2>&1; then echo "Already published: $target"; continue; fi
+  if [[ "$publish" == true ]] && docker manifest inspect "$target" >/dev/null 2>&1; then
+    echo "Already published: $target"
+    continue
+  fi
   source_dir="$tmp/source-$version"
   git clone --depth 1 --single-branch --branch "$tag" "$upstream" "$source_dir"
   revision="$(git -C "$source_dir" rev-parse HEAD)"
@@ -53,8 +62,17 @@ for tag in "${tags[@]}"; do
   docker exec "$smoke" node -e 'const url="http://127.0.0.1:7423/mcp"; const headers={"Content-Type":"application/json",Accept:"application/json, text/event-stream"}; async function request(id,method,params){let r=await fetch(url,{method:"POST",headers,body:JSON.stringify({jsonrpc:"2.0",id,method,params})}); if(!r.ok)throw Error("HTTP "+r.status); let t=await r.text(); let j=JSON.parse(t.startsWith("{")?t:t.split("\n").find(x=>x.startsWith("data:")).slice(5)); if(j.error||!j.result)throw Error("MCP "+method+" failed"); return j.result;} (async()=>{let i=await request(1,"initialize",{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"ci-smoke",version:"1"}}); if(!i.serverInfo)throw Error("Missing serverInfo"); let l=await request(2,"tools/list",{}); if(!l.tools?.length)throw Error("No tools"); console.log("MCP initialize and tools/list passed:",l.tools.length);})().catch(e=>{console.error(e.message);process.exit(1)})'
   docker rm -f "$smoke" >/dev/null
   smoke=""
-  if ! docker manifest inspect "$target" >/dev/null 2>&1; then docker push "$target"; fi
+  if [[ "$publish" == true ]]; then
+    if ! docker manifest inspect "$target" >/dev/null 2>&1; then docker push "$target"; fi
+  else
+    echo "Test build: $target built and smoke-tested, not pushed"
+  fi
 done
+
+if [[ "$publish" != true ]]; then
+  echo "Test build: :latest not updated (publish=false)"
+  exit 0
+fi
 newest="${tags[${#tags[@]}-1]#v}"
 docker manifest inspect "$image:$newest" > "$tmp/current.json"
 if ! docker manifest inspect "$image:latest" > "$tmp/latest.json" 2>/dev/null || ! cmp -s "$tmp/current.json" "$tmp/latest.json"; then

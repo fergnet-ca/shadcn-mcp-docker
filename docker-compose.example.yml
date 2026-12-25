@@ -7,7 +7,7 @@
 # /mcp endpoint, so publish it to loopback (or your proxy network) only.
 services:
   shadcn-mcp:
-    image: ghcr.io/fergnet-ca/shadcn-mcp-docker:3.0.0  # pin an immutable version tag
+    image: ghcr.io/clsferguson/shadcn-mcp-docker:3.0.0  # pin an immutable version tag
     restart: unless-stopped
     ports:
       - "127.0.0.1:7423:7423"  # reach it from your reverse proxy / MCP client only

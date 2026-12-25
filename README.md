@@ -13,14 +13,14 @@ This repository contains only the build/release automation and examples. The ser
 
 | Tag | Meaning |
 | --- | --- |
-| `ghcr.io/fergnet-ca/shadcn-mcp-docker:<version>` (e.g. `3.0.0`) | Immutable build of one upstream release. **Pin these.** |
-| `ghcr.io/fergnet-ca/shadcn-mcp-docker:latest` | Tracks the newest stable release; re-published by the workflow when a newer one appears. Convenient, but mutable. |
+| `ghcr.io/clsferguson/shadcn-mcp-docker:<version>` (e.g. `3.0.0`) | Immutable build of one upstream release. **Pin these.** |
+| `ghcr.io/clsferguson/shadcn-mcp-docker:latest` | Tracks the newest stable release; re-published by the workflow when a newer one appears. Convenient, but mutable. |
 
 The GHCR package is currently private — configure a registry credential for pulls until visibility is changed deliberately:
 
 ```bash
 echo "$CR_PAT" | docker login ghcr.io -u <your-github-username> --password-stdin
-docker pull ghcr.io/fergnet-ca/shadcn-mcp-docker:3.0.0
+docker pull ghcr.io/clsferguson/shadcn-mcp-docker:3.0.0
 ```
 
 ## What the image is
@@ -63,7 +63,7 @@ HTTP deployment, exposed only to your reverse proxy or MCP client (all values fi
 ```bash
 docker run -d --rm -p 127.0.0.1:7423:7423 \
   -e GITHUB_PERSONAL_ACCESS_TOKEN=*** \
-  ghcr.io/fergnet-ca/shadcn-mcp-docker:3.0.0
+  ghcr.io/clsferguson/shadcn-mcp-docker:3.0.0
 ```
 
 Point an MCP client at `http://127.0.0.1:7423/mcp`.
@@ -73,7 +73,7 @@ stdio deployment for a client that launches the container itself:
 ```bash
 docker run -i --rm \
   -e GITHUB_PERSONAL_ACCESS_TOKEN=*** \
-  ghcr.io/fergnet-ca/shadcn-mcp-docker:3.0.0 npm start -- --mode stdio
+  ghcr.io/clsferguson/shadcn-mcp-docker:3.0.0 npm start -- --mode stdio
 ```
 
 A generic Docker Compose deployment lives in [`docker-compose.example.yml`](docker-compose.example.yml), with [`.env.example`](.env.example). Copy the examples, fill in real values locally, and keep the filled-in files out of git (see `.gitignore`).
@@ -82,7 +82,7 @@ A generic Docker Compose deployment lives in [`docker-compose.example.yml`](dock
 
 - **Schedule:** hourly check of upstream releases (`37 * * * *`), GitHub-hosted `ubuntu-latest`, no self-hosted fallback.
 - **Manual:** *Actions → Build shadcn MCP images → Run workflow*. The optional `publish` input (default `true`) runs a test build that compiles and smoke-tests the newest release **without pushing** anything or touching `:latest`.
-- **Scope:** one `GITHUB_TOKEN` with `contents: read` and `packages: write`; the job refuses to run outside `fergnet-ca/shadcn-mcp-docker`, so no fork-supplied code executes with the write token.
+- **Scope:** one `GITHUB_TOKEN` with `contents: read` and `packages: write`; the job refuses to run outside `clsferguson/shadcn-mcp-docker`, so no fork-supplied code executes with the write token.
 - **Idempotence:** versions already present in GHCR are skipped, and `:latest` is re-pointed only when it differs from the newest release.
 
 ## License

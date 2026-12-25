@@ -32,7 +32,7 @@ Built from the upstream `Dockerfile` at the release tag:
 - `EXPOSE 7423`; the image's default command starts **HTTP mode** on `0.0.0.0:7423`.
 - Upstream ships a `HEALTHCHECK` against `GET /health`.
 
-The server holds no database and writes nothing to disk; it reads component sources and the GitHub API and returns results to the client.
+The server holds no database. Read-only tools fetch component sources and the GitHub API and return results to the client; the one exception is `apply_theme`, which writes the generated theme files into the container's project directory (backing up any existing file as a `.mcp-backup-*` copy) unless you pass `dryRun: true`. Those writes stay inside the container — mount a volume if you need to keep them.
 
 ## Transports (verified against upstream v3.0.0)
 

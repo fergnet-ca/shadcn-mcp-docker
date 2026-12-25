@@ -16,7 +16,7 @@ services:
       MCP_HOST: 0.0.0.0
       MCP_PORT: "7423"
       # Optional — raises the GitHub API rate limit from 60/hour to 5000/hour.
-      GITHUB_PERSONAL_ACCESS_TOKEN: ${GITH…KEN:-}
+      GITHUB_PERSONAL_ACCESS_TOKEN: ${GITHUB_PERSONAL_ACCESS_TOKEN:-}
       # Optional — tighten CORS instead of allowing every origin:
       # MCP_CORS_ORIGINS: https://example.invalid
     healthcheck:
